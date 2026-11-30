@@ -1,0 +1,28 @@
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "STM32WB55: Assembly Debug",
+            "type": "cortex-debug",
+            "request": "launch",
+
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/final.elf",
+
+            "servertype": "openocd",
+            "serverpath": "openocd",
+
+            "gdbPath": "/usr/bin/gdb-multiarch",
+            "toolchainPrefix": "arm-none-eabi",
+
+            "configFiles": [
+                "interface/stlink.cfg",
+                "target/stm32wbx.cfg"
+            ],
+
+            // "preLaunchTask": "STM32: build debug firmware",
+            "runToEntryPoint": "Reset_Handler",
+        }
+    ]
+}
