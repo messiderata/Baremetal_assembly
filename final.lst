@@ -98,11 +98,11 @@ stop:
   INIT_DATA _sdata, _edata, _sidata
  8000184:	20000008 	.word	0x20000008
  8000188:	20000008 	.word	0x20000008
- 800018c:	080001f4 	.word	0x080001f4
+ 800018c:	08000240 	.word	0x08000240
   INIT_DATA _sMB_MEM2, _eMB_MEM2, _siMB_MEM2
  8000190:	20030000 	.word	0x20030000
  8000194:	20030000 	.word	0x20030000
- 8000198:	080001f4 	.word	0x080001f4
+ 8000198:	08000240 	.word	0x08000240
   INIT_BSS _sbss, _ebss
  800019c:	20000008 	.word	0x20000008
  80001a0:	20000008 	.word	0x20000008
@@ -118,87 +118,176 @@ Infinite_Loop:
 	...
 
 080001a8 <main>:
+.type main, %function
 .thumb_func
 
-
-
 main:
-    ldr r0, =RCC_ADD
- 80001a8:	f04f 40b0 	mov.w	r0, #1476395008	@ 0x58000000
-    ldr r1, =AHB2_RCC_OFFSET
- 80001ac:	f04f 014c 	mov.w	r1, #76	@ 0x4c
-    ADD r2, r0,r1
- 80001b0:	eb00 0201 	add.w	r2, r0, r1
+
+    bl led_init
+ 80001a8:	f000 f816 	bl	80001d8 <led_init>
+
+080001ac <main_loop>:
+  //  bl delay
+
+  //  bl led_off
     
-    ldr r0, [r2]
- 80001b4:	6810      	ldr	r0, [r2, #0]
-    orr r0, r0, #0x02 /* Equivalent in C r0 |= 0x02;*/
- 80001b6:	f040 0002 	orr.w	r0, r0, #2
-    str r0, [r2]
- 80001ba:	6010      	str	r0, [r2, #0]
 
-    ldr r0, =GPIOB_MODE
- 80001bc:	480a      	ldr	r0, [pc, #40]	@ (80001e8 <delay_loop+0x6>)
     ldr r1, [r0]
- 80001be:	6801      	ldr	r1, [r0, #0]
-    bic r1, r1, #(0x3 << 10) /*Clear bits 11 and 10 to 00 (0x3 = binary 11 shifted to bit 10)*/
- 80001c0:	f421 6140 	bic.w	r1, r1, #3072	@ 0xc00
-    ORR r1, r1, #(0x1 << 10) /*Set bit 10 to 1 -> bits 11:10 become 01 (General purpose output)*/
- 80001c4:	f441 6180 	orr.w	r1, r1, #1024	@ 0x400
-    STR r1, [r0] 
- 80001c8:	6001      	str	r1, [r0, #0]
+ 80001ac:	6801      	ldr	r1, [r0, #0]
+
+    CMP r1, #0
+ 80001ae:	2900      	cmp	r1, #0
+    BNE else_branch
+ 80001b0:	d104      	bne.n	80001bc <else_branch>
+
+    mov r3, #0
+ 80001b2:	f04f 0300 	mov.w	r3, #0
+    bl led_on
+ 80001b6:	f000 f827 	bl	8000208 <led_on>
+    b end_if
+ 80001ba:	e003      	b.n	80001c4 <end_if>
+
+080001bc <else_branch>:
 
 
-    /* Turn PB5 HIGH */
-    ldr r4, =GPIOB_BSRR
- 80001ca:	4c08      	ldr	r4, [pc, #32]	@ (80001ec <delay_loop+0xa>)
+else_branch:
+    MOV r3, #1
+ 80001bc:	f04f 0301 	mov.w	r3, #1
+    bl led_off
+ 80001c0:	f000 f82b 	bl	800021a <led_off>
 
-080001cc <main_loop>:
+080001c4 <end_if>:
 
-   
+end_if:
 
-main_loop:
-
-    movs r1, #0x20
- 80001cc:	2120      	movs	r1, #32
-    str r1, [r4]
- 80001ce:	6021      	str	r1, [r4, #0]
-
-    bl delay
- 80001d0:	f000 f806 	bl	80001e0 <delay>
-
-    ldr r1, =0x00200000
- 80001d4:	f44f 1100 	mov.w	r1, #2097152	@ 0x200000
-    str r1,[r4]
- 80001d8:	6021      	str	r1, [r4, #0]
-
-    bl delay
- 80001da:	f000 f801 	bl	80001e0 <delay>
     b main_loop
- 80001de:	e7f5      	b.n	80001cc <main_loop>
+ 80001c4:	e7f2      	b.n	80001ac <main_loop>
 
-080001e0 <delay>:
+080001c6 <delay>:
 
 .type delay, %function
 .thumb_func
 
 delay:
-    ldr r0, =1000000
- 80001e0:	4803      	ldr	r0, [pc, #12]	@ (80001f0 <delay_loop+0xe>)
+    ldr r6, =500000
+ 80001c6:	4e03      	ldr	r6, [pc, #12]	@ (80001d4 <HardFault_Handler+0x6>)
 
-080001e2 <delay_loop>:
+080001c8 <delay_loop>:
 
 delay_loop:
-    subs r0, r0, #1
- 80001e2:	3801      	subs	r0, #1
+    subs r6, r6, #1
+ 80001c8:	3e01      	subs	r6, #1
     bne delay_loop
- 80001e4:	d1fd      	bne.n	80001e2 <delay_loop>
+ 80001ca:	d1fd      	bne.n	80001c8 <delay_loop>
 
     bx lr
- 80001e6:	4770      	bx	lr
+ 80001cc:	4770      	bx	lr
+
+080001ce <HardFault_Handler>:
+
+.size delay, .-delay
+
+
+HardFault_Handler:
+    bkpt #0
+ 80001ce:	be00      	bkpt	0x0000
+    .Lhardfault_loop:
+         b .Lhardfault_loop
+ 80001d0:	e7fe      	b.n	80001d0 <HardFault_Handler+0x2>
+ 80001d2:	0000      	.short	0x0000
+    ldr r6, =500000
+ 80001d4:	0007a120 	.word	0x0007a120
+
+080001d8 <led_init>:
+
+
+
+led_init:
+
+    ldr r0, = RCC_AHB2ENR
+ 80001d8:	4813      	ldr	r0, [pc, #76]	@ (8000228 <led_off+0xe>)
+    ldr r1, [r0];
+ 80001da:	6801      	ldr	r1, [r0, #0]
+    orr r1,r1, #10
+ 80001dc:	f041 010a 	orr.w	r1, r1, #10
+    str r1,[r0]
+ 80001e0:	6001      	str	r1, [r0, #0]
+
     ldr r0, =GPIOB_MODE
- 80001e8:	48000400 	.word	0x48000400
-    ldr r4, =GPIOB_BSRR
- 80001ec:	48000418 	.word	0x48000418
-    ldr r0, =1000000
- 80001f0:	000f4240 	.word	0x000f4240
+ 80001e2:	4812      	ldr	r0, [pc, #72]	@ (800022c <led_off+0x12>)
+    ldr r1, [r0]
+ 80001e4:	6801      	ldr	r1, [r0, #0]
+    bic r1, r1, #(0x03 << 10) /*Clear bits 11 and 10 to 00 (0x3 = binary 11 shifted to bit 10)*/
+ 80001e6:	f421 6140 	bic.w	r1, r1, #3072	@ 0xc00
+    ORR r1, r1, #(0x01 << 10) /*Set bit 10 to 1 -> bits 11:10 become 01 (General purpose output)*/
+ 80001ea:	f441 6180 	orr.w	r1, r1, #1024	@ 0x400
+    STR r1, [r0] 
+ 80001ee:	6001      	str	r1, [r0, #0]
+
+    ldr r0, = GPIOD_MODE
+ 80001f0:	480f      	ldr	r0, [pc, #60]	@ (8000230 <led_off+0x16>)
+    ldr r1, [r0]
+ 80001f2:	6801      	ldr	r1, [r0, #0]
+    bic r1,r1, #3
+ 80001f4:	f021 0103 	bic.w	r1, r1, #3
+    STR r1, [r0] 
+ 80001f8:	6001      	str	r1, [r0, #0]
+
+    ldr r0, = GPIOD_PUPDR
+ 80001fa:	480e      	ldr	r0, [pc, #56]	@ (8000234 <led_off+0x1a>)
+    ldr r1, [r0]
+ 80001fc:	6801      	ldr	r1, [r0, #0]
+    ORR r1, r1, #(0x01 << 00)
+ 80001fe:	f041 0101 	orr.w	r1, r1, #1
+    STR r1, [r0]
+ 8000202:	6001      	str	r1, [r0, #0]
+
+    ldr r0, = GPIOD_IDR
+ 8000204:	480c      	ldr	r0, [pc, #48]	@ (8000238 <led_off+0x1e>)
+
+
+    bx lr
+ 8000206:	4770      	bx	lr
+
+08000208 <led_on>:
+
+
+led_on:
+        /* Turn PB5 HIGH */
+    ldr r11, =GPIOB_BSRR
+ 8000208:	f8df b030 	ldr.w	fp, [pc, #48]	@ 800023c <led_off+0x22>
+    movs r12, #0x20
+ 800020c:	f05f 0c20 	movs.w	ip, #32
+    str r12, [r11]
+ 8000210:	f8cb c000 	str.w	ip, [fp]
+    ldr r6, [r11]
+ 8000214:	f8db 6000 	ldr.w	r6, [fp]
+
+    bx lr
+ 8000218:	4770      	bx	lr
+
+0800021a <led_off>:
+
+led_off:
+    /* Turn PB5 OFF */
+    ldr r11, =GPIOB_BSRR
+ 800021a:	f8df b020 	ldr.w	fp, [pc, #32]	@ 800023c <led_off+0x22>
+    movs r12, (1<<21)
+ 800021e:	f45f 1c00 	movs.w	ip, #2097152	@ 0x200000
+    str r12, [r11]
+ 8000222:	f8cb c000 	str.w	ip, [fp]
+
+    bx lr
+ 8000226:	4770      	bx	lr
+    ldr r0, = RCC_AHB2ENR
+ 8000228:	5800004c 	.word	0x5800004c
+    ldr r0, =GPIOB_MODE
+ 800022c:	48000400 	.word	0x48000400
+    ldr r0, = GPIOD_MODE
+ 8000230:	48000c00 	.word	0x48000c00
+    ldr r0, = GPIOD_PUPDR
+ 8000234:	48000c0c 	.word	0x48000c0c
+    ldr r0, = GPIOD_IDR
+ 8000238:	48000c10 	.word	0x48000c10
+    ldr r11, =GPIOB_BSRR
+ 800023c:	48000418 	.word	0x48000418

@@ -1,54 +1,49 @@
-
 .syntax unified
 .cpu cortex-m4
 .thumb
 
-
-/* Define addresses*/
-.equ RCC_ADD, 0x58000000
-.equ AHB2_RCC_OFFSET, 0x04C
-.equ GPIOB_MODE, 0x48000400 
-.equ GPIOB_BSRR, GPIOB_MODE + 0x18
-
-/* Main application code */
 .section .text.main, "ax", %progbits
-.balign 4
 
 .global main
+.global HardFault_Handler
+.type HardFault_Handler, %function
 .type main, %function
 .thumb_func
 
 main:
-    ldr r0, =RCC_ADD
-    ldr r1, =AHB2_RCC_OFFSET
-    ADD r2, r0,r1
-    
-    ldr r0, [r2]
-    orr r0, r0, #0x02 /* Equivalent in C r0 |= 0x02;*/
-    str r0, [r2]
 
-    ldr r0, =GPIOB_MODE
-    ldr r1, [r0]
-    bic r1, r1, #(0x3 << 10) /*Clear bits 11 and 10 to 00 (0x3 = binary 11 shifted to bit 10)*/
-    ORR r1, r1, #(0x1 << 10) /*Set bit 10 to 1 -> bits 11:10 become 01 (General purpose output)*/
-    STR r1, [r0] 
+    bl led_init
 
-
-    /* Turn PB5 HIGH */
-    ldr r4, =GPIOB_BSRR
 
 main_loop:
+//    ldr r0, = test_message
+  //  bl Debug_Print
 
-    movs r1, #0x20
-    str r1, [r4]
+ //   bl led_on
+  //  bl delay
 
-    bl delay
+  //  bl led_off
+    
 
-    ldr r1, =0x00200000
-    str r1,[r4]
+    ldr r1, [r0]
 
-    bl delay
+    CMP r1, #0
+    BNE else_branch
+
+    mov r3, #0
+    bl led_on
+    b end_if
+
+
+else_branch:
+    MOV r3, #1
+    bl led_off
+
+end_if:
+
     b main_loop
+
+
 
 /* ============================================================
  * Software delay function
@@ -58,13 +53,30 @@ main_loop:
 .thumb_func
 
 delay:
-    ldr r0, =1000000
+    ldr r6, =500000
 
 delay_loop:
-    subs r0, r0, #1
+    subs r6, r6, #1
     bne delay_loop
 
     bx lr
 
 .size delay, .-delay
-.size main, .-main
+
+
+HardFault_Handler:
+    bkpt #0
+    .Lhardfault_loop:
+         b .Lhardfault_loop
+
+.size HardFault_Handler, . - HardFault_Handler
+
+
+.section .rodata
+welcome_message:
+    .asciz "Hello from STM32WB55 Assembly!\n"
+
+test_message:
+    .asciz "Bababababrewr\n"
+
+

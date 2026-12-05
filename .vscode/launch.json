@@ -1,28 +1,35 @@
-
 {
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "STM32WB55: Assembly Debug",
+            "name": "STM32WB55: Semihosting Debug",
             "type": "cortex-debug",
             "request": "launch",
-
             "cwd": "${workspaceFolder}",
             "executable": "${workspaceFolder}/final.elf",
-
+            "preLaunchTask": "Build firmware",
             "servertype": "openocd",
             "serverpath": "openocd",
-
             "gdbPath": "/usr/bin/gdb-multiarch",
             "toolchainPrefix": "arm-none-eabi",
-
+            "objdumpPath": "/usr/bin/arm-none-eabi-objdump",
             "configFiles": [
                 "interface/stlink.cfg",
                 "target/stm32wbx.cfg"
             ],
-
-            // "preLaunchTask": "STM32: build debug firmware",
-            "runToEntryPoint": "Reset_Handler",
+            "postLaunchCommands": [
+                "monitor arm semihosting enable"
+            ],
+            "postRestartCommands": [
+                "monitor arm semihosting enable"
+            ],
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 4
+            },
+            "svdFile": "${workspaceFolder}/STM32WB55_CM4.svd",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none"
         }
     ]
 }

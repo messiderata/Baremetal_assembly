@@ -7,6 +7,27 @@ Discarded input sections
  .text          0x00000000        0x0 main.o
  .data          0x00000000        0x0 main.o
  .bss           0x00000000        0x0 main.o
+ .rodata        0x00000000       0x2f main.o
+ .text          0x00000000        0x0 debug.o
+ .data          0x00000000        0x0 debug.o
+ .bss           0x00000000        0x0 debug.o
+ .text.Debug_Print
+                0x00000000        0x8 debug.o
+ .debug_line    0x00000000       0x48 debug.o
+ .debug_line_str
+                0x00000000       0x58 debug.o
+ .debug_info    0x00000000       0x31 debug.o
+ .debug_abbrev  0x00000000       0x28 debug.o
+ .debug_aranges
+                0x00000000       0x20 debug.o
+ .debug_str     0x00000000       0x70 debug.o
+ .ARM.attributes
+                0x00000000       0x21 debug.o
+ .text          0x00000000        0x0 led.o
+ .data          0x00000000        0x0 led.o
+ .bss           0x00000000        0x0 led.o
+ .text.led_init
+                0x00000000        0x0 led.o
 
 Memory Configuration
 
@@ -20,6 +41,8 @@ Linker script and memory map
 
 LOAD startup.o
 LOAD main.o
+LOAD debug.o
+LOAD led.o
                 0x20030000                        _estack = 0x20030000
                 0x00000200                        _Min_Heap_Size = 0x200
                 0x00000400                        _Min_Stack_Size = 0x400
@@ -31,7 +54,7 @@ LOAD main.o
                 0x08000000                g_pfnVectors
                 0x0800013c                        . = ALIGN (0x4)
 
-.text           0x0800013c       0xb8
+.text           0x0800013c      0x104
                 0x0800013c                        . = ALIGN (0x4)
  *(.text)
  *(.text*)
@@ -47,7 +70,6 @@ LOAD main.o
                 0x080001a4                DebugMon_Handler
                 0x080001a4                TIM1_CC_IRQHandler
                 0x080001a4                TSC_IRQHandler
-                0x080001a4                HardFault_Handler
                 0x080001a4                USB_HP_IRQHandler
                 0x080001a4                SysTick_Handler
                 0x080001a4                PendSV_Handler
@@ -116,73 +138,78 @@ LOAD main.o
                 0x080001a4                SAI1_IRQHandler
                 0x080001a4                DMA2_Channel3_IRQHandler
  *fill*         0x080001a6        0x2 
- .text.main     0x080001a8       0x4c main.o
+ .text.main     0x080001a8       0x30 main.o
                 0x080001a8                main
+                0x080001ce                HardFault_Handler
+ .text.led_on   0x080001d8       0x68 led.o
+                0x080001d8                led_init
+                0x08000208                led_on
+                0x0800021a                led_off
  *(.glue_7)
- .glue_7        0x080001f4        0x0 linker stubs
+ .glue_7        0x08000240        0x0 linker stubs
  *(.glue_7t)
- .glue_7t       0x080001f4        0x0 linker stubs
+ .glue_7t       0x08000240        0x0 linker stubs
  *(.eh_frame)
  *(.init)
  *(.fini)
-                0x080001f4                        . = ALIGN (0x4)
-                0x080001f4                        _etext = .
+                0x08000240                        . = ALIGN (0x4)
+                0x08000240                        _etext = .
 
-.vfp11_veneer   0x080001f4        0x0
- .vfp11_veneer  0x080001f4        0x0 linker stubs
+.vfp11_veneer   0x08000240        0x0
+ .vfp11_veneer  0x08000240        0x0 linker stubs
 
-.v4_bx          0x080001f4        0x0
- .v4_bx         0x080001f4        0x0 linker stubs
+.v4_bx          0x08000240        0x0
+ .v4_bx         0x08000240        0x0 linker stubs
 
-.iplt           0x080001f4        0x0
- .iplt          0x080001f4        0x0 startup.o
+.iplt           0x08000240        0x0
+ .iplt          0x08000240        0x0 startup.o
 
-.rel.dyn        0x080001f4        0x0
- .rel.iplt      0x080001f4        0x0 startup.o
+.rel.dyn        0x08000240        0x0
+ .rel.iplt      0x08000240        0x0 startup.o
 
-.rodata         0x080001f4        0x0
-                0x080001f4                        . = ALIGN (0x4)
+.rodata         0x08000240        0x0
+                0x08000240                        . = ALIGN (0x4)
  *(.rodata)
  *(.rodata*)
-                0x080001f4                        . = ALIGN (0x4)
+                0x08000240                        . = ALIGN (0x4)
 
 .ARM.extab
  *(.ARM.extab* .gnu.linkonce.armextab.*)
 
-.ARM            0x080001f4        0x0
-                0x080001f4                        __exidx_start = .
+.ARM            0x08000240        0x0
+                0x08000240                        __exidx_start = .
  *(.ARM.exidx*)
-                0x080001f4                        __exidx_end = .
+                0x08000240                        __exidx_end = .
 
-.preinit_array  0x080001f4        0x0
+.preinit_array  0x08000240        0x0
                 [!provide]                        PROVIDE (__preinit_array_start = .)
  *(.preinit_array*)
                 [!provide]                        PROVIDE (__preinit_array_end = .)
 
-.init_array     0x080001f4        0x0
+.init_array     0x08000240        0x0
                 [!provide]                        PROVIDE (__init_array_start = .)
  *(SORT_BY_NAME(.init_array.*))
  *(.init_array*)
                 [!provide]                        PROVIDE (__init_array_end = .)
 
-.fini_array     0x080001f4        0x0
+.fini_array     0x08000240        0x0
                 [!provide]                        PROVIDE (__fini_array_start = .)
  *(SORT_BY_NAME(.fini_array.*))
  *(.fini_array*)
                 [!provide]                        PROVIDE (__fini_array_end = .)
-                0x080001f4                        _sidata = LOADADDR (.data)
+                0x08000240                        _sidata = LOADADDR (.data)
 
-.data           0x20000008        0x0 load address 0x080001f4
+.data           0x20000008        0x0 load address 0x08000240
                 0x20000008                        . = ALIGN (0x4)
                 0x20000008                        _sdata = .
  *(.data)
  *(.data*)
                 0x20000008                        . = ALIGN (0x4)
 
-.igot.plt       0x20000008        0x0 load address 0x080001f4
+.igot.plt       0x20000008        0x0 load address 0x08000240
  .igot.plt      0x20000008        0x0 startup.o
 
-.tdata          0x20000008        0x0 load address 0x080001f4
+.tdata          0x20000008        0x0 load address 0x08000240
  *(.tdata .tdata.* .gnu.linkonce.td.*)
                 0x20000008                        . = ALIGN (0x4)
                 0x20000008                        _edata = .
@@ -199,7 +226,7 @@ LOAD main.o
                 [!provide]                        PROVIDE (__data_source_end = __tdata_source_end)
                 [!provide]                        PROVIDE (__data_source_size = (__data_source_end - __data_source))
 
-.tbss           0x20000008        0x0 load address 0x080001f4
+.tbss           0x20000008        0x0 load address 0x08000240
                 0x20000008                        _sbss = .
                 0x20000008                        __bss_start__ = _sbss
  *(.tbss .tbss.*)
@@ -216,7 +243,7 @@ LOAD main.o
                 [!provide]                        PROVIDE (__arm32_tls_tcb_offset = MAX (0x8, __tls_align))
                 [!provide]                        PROVIDE (__arm64_tls_tcb_offset = MAX (0x10, __tls_align))
 
-.bss            0x20000008        0x0 load address 0x080001f4
+.bss            0x20000008        0x0 load address 0x08000240
  *(.bss)
  *(.bss*)
  *(COMMON)
@@ -229,7 +256,7 @@ LOAD main.o
                 [!provide]                        PROVIDE (__bss_size = (__bss_end - __bss_start))
 
 ._user_heap_stack
-                0x20000008      0x600 load address 0x080001f4
+                0x20000008      0x600 load address 0x08000240
                 0x20000008                        . = ALIGN (0x8)
                 [!provide]                        PROVIDE (end = .)
                 [!provide]                        PROVIDE (_end = .)
@@ -251,51 +278,61 @@ LOAD main.o
                 0x00000000       0x21 startup.o
  .ARM.attributes
                 0x00000021       0x21 main.o
+ .ARM.attributes
+                0x00000042       0x21 led.o
 
 MAPPING_TABLE
  *(MAPPING_TABLE)
 
 MB_MEM1
  *(MB_MEM1)
-                0x080001f4                        _siMB_MEM2 = LOADADDR (.MB_MEM2)
+                0x08000240                        _siMB_MEM2 = LOADADDR (.MB_MEM2)
 
-.MB_MEM2        0x20030000        0x0 load address 0x080001f4
+.MB_MEM2        0x20030000        0x0 load address 0x08000240
                 0x20030000                        _sMB_MEM2 = .
  *(MB_MEM2)
                 0x20030000                        _eMB_MEM2 = .
 OUTPUT(final.elf elf32-littlearm)
 LOAD linker stubs
 
-.debug_line     0x00000000       0xe1
+.debug_line     0x00000000      0x140
  .debug_line    0x00000000       0x7d startup.o
- .debug_line    0x0000007d       0x64 main.o
+ .debug_line    0x0000007d       0x5b main.o
+ .debug_line    0x000000d8       0x68 led.o
 
 .debug_line_str
-                0x00000000       0x61
+                0x00000000       0x67
  .debug_line_str
-                0x00000000       0x61 startup.o
+                0x00000000       0x67 startup.o
                                  0x5a (size before relaxing)
  .debug_line_str
-                0x00000061       0x57 main.o
+                0x00000067       0x57 main.o
+ .debug_line_str
+                0x00000067       0x56 led.o
 
-.debug_info     0x00000000       0x6e
+.debug_info     0x00000000       0xb5
  .debug_info    0x00000000       0x30 startup.o
  .debug_info    0x00000030       0x3e main.o
+ .debug_info    0x0000006e       0x47 led.o
 
-.debug_abbrev   0x00000000       0x4c
+.debug_abbrev   0x00000000       0x74
  .debug_abbrev  0x00000000       0x24 startup.o
  .debug_abbrev  0x00000024       0x28 main.o
+ .debug_abbrev  0x0000004c       0x28 led.o
 
-.debug_aranges  0x00000000       0x50
+.debug_aranges  0x00000000       0x70
  .debug_aranges
                 0x00000000       0x30 startup.o
  .debug_aranges
                 0x00000030       0x20 main.o
+ .debug_aranges
+                0x00000050       0x20 led.o
 
-.debug_str      0x00000000       0x86
- .debug_str     0x00000000       0x86 startup.o
+.debug_str      0x00000000       0xb1
+ .debug_str     0x00000000       0xb1 startup.o
                                  0x74 (size before relaxing)
- .debug_str     0x00000086       0x6e main.o
+ .debug_str     0x000000b1       0x7b main.o
+ .debug_str     0x000000b1       0x7a led.o
 
 .debug_rnglists
                 0x00000000       0x1f

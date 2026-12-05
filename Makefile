@@ -12,15 +12,16 @@ TARGET = final
 MACH   = cortex-m4
 
 # Source files
-SRC = startup.s main.s
+SRC = startup.s main.s debug.s led.s
 
 # Object files
-OBJ = startup.o main.o
+OBJ = startup.o main.o debug.o led.o
 
 # Linker script
 LINKER = stm32wb55.ld
 
 # Assembly flags
+# Debug_Print issues SYS_WRITE0 directly; no rdimon library is needed.
 CFLAGS = -mcpu=$(MACH) -mthumb -g3 -O0 -Wall
 
 # Linker flags
@@ -31,11 +32,12 @@ LDFLAGS = -mcpu=$(MACH) -mthumb \
           -Wl,--gc-sections \
           -Wl,--print-memory-usage
 
+
 # Default target
 all: $(TARGET).elf $(TARGET).bin $(TARGET).lst
 
 # Compile each assembly file into its own object file
-%.o: %.s
+%.o: %.s Makefile
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Link both object files
@@ -54,10 +56,6 @@ $(TARGET).lst: $(TARGET).elf
 size: $(TARGET).elf
 	$(SIZE) -A $<
 
-# Clean generated files
-clean:
-	rm -f *.o *.elf *.map *.bin *.lst
-
 # Flash through ST-LINK / OpenOCD
 flash: $(TARGET).elf
 	openocd -f interface/stlink.cfg \
@@ -67,7 +65,8 @@ flash: $(TARGET).elf
 # Start OpenOCD for debugging
 debug:
 	openocd -f interface/stlink.cfg \
-	        -f target/stm32wbx.cfg
+	        -f target/stm32wbx.cfg \
+	        -c "init; halt; arm semihosting enable"
 
 # Clean generated files
 clean:
